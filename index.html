@@ -1247,8 +1247,8 @@ const toast        = document.getElementById('toast');
 let isDrawing = false, mode = 'draw';
 let currentColor = '#1c1917', currentSize = 8;
 let canvasColor = '#ffffff';
-let brushSize = parseInt(localStorage.getItem('uniglyph_brushSize')) || 8;  // Remember last brush size
-let eraserSize = parseInt(localStorage.getItem('uniglyph_eraserSize')) || 20; // Remember last eraser size
+let brushSize = parseInt(localStorage.getItem('uniglyph2_brushSize')) || 8;  // Remember last brush size
+let eraserSize = parseInt(localStorage.getItem('uniglyph2_eraserSize')) || 20; // Remember last eraser size
 // Initialize currentSize based on mode
 currentSize = brushSize;
 // Undo/Redo stack
@@ -2181,10 +2181,10 @@ function setMode(m) {
   // Save current size before switching modes
   if (mode === 'draw') {
     brushSize = currentSize;
-    localStorage.setItem('uniglyph_brushSize', currentSize);
+    localStorage.setItem('uniglyph2_brushSize', currentSize);
   } else if (mode === 'eraser') {
     eraserSize = currentSize;
-    localStorage.setItem('uniglyph_eraserSize', currentSize);
+    localStorage.setItem('uniglyph2_eraserSize', currentSize);
   }
   
   mode = m;
@@ -2273,10 +2273,10 @@ function syncSize(v) {
   // Update the appropriate size variable based on current mode
   if (mode === 'draw') {
     brushSize = v;
-    localStorage.setItem('uniglyph_brushSize', v);
+    localStorage.setItem('uniglyph2_brushSize', v);
   } else if (mode === 'eraser') {
     eraserSize = v;
-    localStorage.setItem('uniglyph_eraserSize', v);
+    localStorage.setItem('uniglyph2_eraserSize', v);
   }
   
   ['brushSizeTablet','brushSizeMobile'].forEach(id => { const el = document.getElementById(id); if (el) el.value = v; });
@@ -2968,11 +2968,11 @@ document.getElementById('tray-backdrop').addEventListener('click', closeTray);
 // ══════════════════════════════════════
 //  SESSION MANAGER
 // ══════════════════════════════════════
-const SESSION_KEY = 'uniglyph_sessions'; // kept only for migration check
+const SESSION_KEY = 'uniglyph2_sessions'; // kept only for migration check
 let currentSessionId = null;
 
 // ── IndexedDB storage layer ──
-const DB_NAME    = 'uniglyph';
+const DB_NAME    = 'uniglyph2';
 const DB_VERSION = 1;
 const DB_STORE   = 'sessions';
 let _db = null;
@@ -2995,7 +2995,7 @@ const dbReady = new Promise((resolve, reject) => {
 // Apply a drawing saved while the page was closing, unless a newer save exists.
 async function restoreRescue() {
   try {
-    const rescue = JSON.parse(localStorage.getItem('uniglyph_rescue'));
+    const rescue = JSON.parse(localStorage.getItem('uniglyph2_rescue'));
     if (rescue) {
       await idbUpdate(rescue.id, sess => {
         if ((sess.updatedAt || 0) >= rescue.savedAt) return;
@@ -3004,7 +3004,7 @@ async function restoreRescue() {
         sess.updatedAt = rescue.savedAt;
       });
     }
-    localStorage.removeItem('uniglyph_rescue');
+    localStorage.removeItem('uniglyph2_rescue');
   } catch (err) {
     console.warn('Could not restore the last unsaved changes:', err);
   }
@@ -3358,7 +3358,7 @@ async function flushAutoSave() {
       sess.canvasColor = color;
       sess.updatedAt = Date.now();
     });
-    localStorage.removeItem('uniglyph_rescue');
+    localStorage.removeItem('uniglyph2_rescue');
     return true;
   } catch (err) {
     console.error('Save failed:', err);
@@ -3374,7 +3374,7 @@ async function flushAutoSave() {
 function saveOnLeave() {
   if (!hasUnsavedChanges || !currentSessionId) return;
   try {
-    localStorage.setItem('uniglyph_rescue', JSON.stringify({
+    localStorage.setItem('uniglyph2_rescue', JSON.stringify({
       id: currentSessionId, strokes: serializeCanvas(), canvasColor, savedAt: Date.now()
     }));
   } catch (err) { /* too big for localStorage: rely on the normal save */ }
@@ -3473,7 +3473,7 @@ let suggestedName = '';
 function nextSessionIdea() {
   const last = suggestedName;
   let queue = [];
-  try { queue = JSON.parse(localStorage.getItem('uniglyph_ideaQueue')) || []; } catch (err) { /* start fresh */ }
+  try { queue = JSON.parse(localStorage.getItem('uniglyph2_ideaQueue')) || []; } catch (err) { /* start fresh */ }
   queue = Array.isArray(queue) ? queue.filter(idea => SESSION_IDEAS.includes(idea)) : [];
   if (!queue.length) {
     queue = SESSION_IDEAS.filter(idea => idea !== last);
@@ -3483,7 +3483,7 @@ function nextSessionIdea() {
     }
   }
   const idea = queue.pop();
-  try { localStorage.setItem('uniglyph_ideaQueue', JSON.stringify(queue)); } catch (err) { /* storage unavailable */ }
+  try { localStorage.setItem('uniglyph2_ideaQueue', JSON.stringify(queue)); } catch (err) { /* storage unavailable */ }
   return idea;
 }
 
