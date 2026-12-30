@@ -14,14 +14,6 @@
   <!-- Register service worker with update detection -->
   <script>
     if ('serviceWorker' in navigator) {
-      // Unregister any stale SW registrations from a different scope than the current page
-      const expectedScope = new URL('./', location.href).href;
-      navigator.serviceWorker.getRegistrations().then(registrations => {
-        for (const reg of registrations) {
-          if (reg.scope !== expectedScope) reg.unregister();
-        }
-      });
-
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('sw.js').then(reg => {
 
@@ -2968,11 +2960,11 @@ document.getElementById('tray-backdrop').addEventListener('click', closeTray);
 // ══════════════════════════════════════
 //  SESSION MANAGER
 // ══════════════════════════════════════
-const SESSION_KEY = 'uniglyph2_sessions'; // kept only for migration check
+const SESSION_KEY = 'uniglyph_sessions'; // kept only for migration check
 let currentSessionId = null;
 
 // ── IndexedDB storage layer ──
-const DB_NAME    = 'uniglyph2';
+const DB_NAME    = 'uniglyph'; // shared with the live app at the same web address
 const DB_VERSION = 1;
 const DB_STORE   = 'sessions';
 let _db = null;
@@ -2995,7 +2987,7 @@ const dbReady = new Promise((resolve, reject) => {
 // Apply a drawing saved while the page was closing, unless a newer save exists.
 async function restoreRescue() {
   try {
-    const rescue = JSON.parse(localStorage.getItem('uniglyph2_rescue'));
+    const rescue = JSON.parse(localStorage.getItem('uniglyph_rescue'));
     if (rescue) {
       await idbUpdate(rescue.id, sess => {
         if ((sess.updatedAt || 0) >= rescue.savedAt) return;
@@ -3004,7 +2996,7 @@ async function restoreRescue() {
         sess.updatedAt = rescue.savedAt;
       });
     }
-    localStorage.removeItem('uniglyph2_rescue');
+    localStorage.removeItem('uniglyph_rescue');
   } catch (err) {
     console.warn('Could not restore the last unsaved changes:', err);
   }
@@ -3358,7 +3350,7 @@ async function flushAutoSave() {
       sess.canvasColor = color;
       sess.updatedAt = Date.now();
     });
-    localStorage.removeItem('uniglyph2_rescue');
+    localStorage.removeItem('uniglyph_rescue');
     return true;
   } catch (err) {
     console.error('Save failed:', err);
@@ -3374,7 +3366,7 @@ async function flushAutoSave() {
 function saveOnLeave() {
   if (!hasUnsavedChanges || !currentSessionId) return;
   try {
-    localStorage.setItem('uniglyph2_rescue', JSON.stringify({
+    localStorage.setItem('uniglyph_rescue', JSON.stringify({
       id: currentSessionId, strokes: serializeCanvas(), canvasColor, savedAt: Date.now()
     }));
   } catch (err) { /* too big for localStorage: rely on the normal save */ }
